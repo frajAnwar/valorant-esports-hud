@@ -1,0 +1,19 @@
+{
+  "name": "valorant-spectator-hud",
+  "private": true,
+  "version": "1.0.0",
+  "description": "End-to-end VALORANT Esports Spectator HUD using Overwolf ow-electron GEP, Node.js WebSocket state server, and React/Tailwind OBS overlay",
+  "scripts": {
+    "dev:server": "pnpm --filter @val-hud/server dev",
+    "dev:hud": "pnpm --filter @val-hud/hud-overlay dev",
+    "dev:client": "pnpm --filter val-hud-overwolf-client dev",
+    "dev:vision": "pnpm --filter @val-hud/vision-bridge dev",
+    "calibrate:vision": "pnpm --filter @val-hud/vision-bridge calibrate",
+    "start:app": "pnpm --filter @val-hud/desktop-app start",
+    "package:win": "pnpm run build && pnpm --filter @val-hud/desktop-app package:win",
+    "simulate": "pnpm --filter @val-hud/server simulate",
+    "build": "pnpm -r build",
+    "test": "pnpm --filter @val-hud/server test && pnpm --filter @val-hud/vision-bridge test",
+    "typecheck": "pnpm --filter @val-hud/shared exec tsc --noEmit && pnpm --filter @val-hud/server exec tsc --noEmit && pnpm --filter @val-hud/hud-overlay exec tsc --noEmit && pnpm --filter val-hud-overwolf-client exec tsc --noEmit && pnpm --filter @val-hud/vision-bridge exec tsc --noEmit && pnpm --filter @val-hud/desktop-app exec tsc --noEmit"
+  }
+}

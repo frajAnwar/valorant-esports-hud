@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VALORANT HUD — Overwolf Client</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div>
+          <h1>VALORANT HUD // OVERWOLF GEP CLIENT</h1>
+          <p class="subtitle">
+            Captures Overwolf Game Events (Game ID 21640) via <code>ow-electron</code> and streams to HUD Server
+          </p>
+        </div>
+        <div class="status-group">
+          <span id="pill-gep" class="pill pill-warn">GEP: Waiting</span>
+          <span id="pill-game" class="pill pill-muted">VALORANT: Offline</span>
+          <span id="pill-ws" class="pill pill-muted">WS: Disconnected</span>
+        </div>
+      </header>
+
+      <main class="grid">
+        <section class="card">
+          <h2>1. Select Client Mode</h2>
+          <div class="mode-grid">
+            <button id="btn-mode-observer" type="button" class="mode-card active">
+              <span class="mode-title">Observer Mode</span>
+              <span class="mode-desc">
+                Captures match-wide spectator telemetry (roster, scoreboard, economy, kill feed, round phases).
+              </span>
+            </button>
+            <button id="btn-mode-player" type="button" class="mode-card">
+              <span class="mode-title">Player Companion Mode</span>
+              <span class="mode-desc">
+                Captures local <code>me</code> telemetry (exact HP, ability charges, held weapon) to fill Observer gaps.
+              </span>
+            </button>
+          </div>
+
+          <div id="companion-notice" class="notice hidden">
+            <strong>Important:</strong> Launch this Player Companion client <em>before</em> opening VALORANT so Overwolf GEP grants full <code>me</code> feature access.
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>2. Stream Configuration</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="input-ws-url">WebSocket Server URL</label>
+              <input id="input-ws-url" type="text" value="ws://localhost:8080" />
+            </div>
+
+            <div class="field">
+              <label for="input-room-id">Match Room ID</label>
+              <input id="input-room-id" type="text" value="default" />
+            </div>
+
+            <div id="player-id-field" class="field hidden">
+              <label for="input-player-id">Player Riot ID (e.g. TenZ#SEN)</label>
+              <input id="input-player-id" type="text" placeholder="Exact Riot ID or Base Name" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="btn-connect" type="button" class="btn btn-primary">
+              Connect &amp; Stream
+            </button>
+            <button id="btn-disconnect" type="button" class="btn btn-secondary" disabled>
+              Disconnect
+            </button>
+            <button id="btn-test-event" type="button" class="btn btn-ghost">
+              Send Test Telemetry
+            </button>
+          </div>
+        </section>
+
+        <section class="card log-card">
+          <div class="log-header">
+            <h2>Live Telemetry &amp; GEP Log</h2>
+            <span id="features-badge" class="badge">Features: Pending</span>
+          </div>
+          <pre id="log-output" class="log-output"></pre>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./renderer.js"></script>
+  </body>
+</html>

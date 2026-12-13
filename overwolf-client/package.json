@@ -1,0 +1,33 @@
+{
+  "name": "val-hud-overwolf-client",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "productName": "ValHudClient",
+  "author": {
+    "name": "ValHudBroadcast"
+  },
+  "overwolf": {
+    "packages": [
+      "gep"
+    ]
+  },
+  "description": "Overwolf ow-electron Observer and Player Companion client for VALORANT Esports HUD",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc && node scripts/copy-renderer.mjs",
+    "start": "ow-electron .",
+    "dev": "pnpm run build && ow-electron ."
+  },
+  "dependencies": {
+    "@val-hud/shared": "workspace:*",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@overwolf/ow-electron": "^44.11.3",
+    "@overwolf/ow-electron-packages-types": "^1.1.15",
+    "@types/node": "^22.10.5",
+    "@types/ws": "^8.5.14",
+    "typescript": "^5.7.3"
+  }
+}

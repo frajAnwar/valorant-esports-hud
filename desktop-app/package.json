@@ -1,0 +1,60 @@
+{
+  "name": "@val-hud/desktop-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "productName": "VALORANT Broadcast Studio",
+  "description": "Standalone Desktop Studio App for the VALORANT Esports Spectator HUD",
+  "author": "frajAnwar",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "electron .",
+    "dev": "pnpm run build && electron .",
+    "package:win": "pnpm run build && electron-builder --win --publish=never"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.7.3"
+  },
+  "build": {
+    "appId": "com.valhud.studio",
+    "productName": "VALORANT Broadcast Studio",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../server",
+        "to": "studio/server",
+        "filter": ["dist/**/*", "package.json", "node_modules/**/*"]
+      },
+      {
+        "from": "../hud-overlay/dist",
+        "to": "studio/hud-overlay/dist"
+      },
+      {
+        "from": "../vision-bridge",
+        "to": "studio/vision-bridge",
+        "filter": ["dist/**/*", "package.json", "node_modules/**/*"]
+      },
+      {
+        "from": "../shared",
+        "to": "studio/shared",
+        "filter": ["dist/**/*", "package.json"]
+      }
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    }
+  }
+}

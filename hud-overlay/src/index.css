@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+:root {
+  --font-display: 'Barlow Condensed', system-ui, sans-serif;
+  --font-hud: 'Chakra Petch', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* OBS Browser Source transparent canvas by default */
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  font-family: var(--font-hud);
+  color: #f8fafc;
+  -webkit-font-smoothing: antialiased;
+}
+
+body:not(.admin-mode) {
+  overflow: hidden;
+}
+
+body.admin-mode {
+  background: #080b11 !important;
+  overflow: auto;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-hud {
+  font-family: var(--font-hud);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lexogrine / VCT angled broadcast shapes */
+.clip-top-bar {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 26px 100%);
+}
+
+.clip-center-notch {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 18px 100%);
+}
+
+.clip-sponsor-left {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+}
+
+.clip-sponsor-right {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 16px 100%);
+}
+
+.clip-card-left {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+}
+
+.clip-card-right {
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px);
+}
+
+.clip-ult-pip {
+  transform: skewX(-24deg);
+}
+
+.clip-banner {
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+}
+
+/* Diagonal stripes for Observer-only alive fallback bar */
+.observer-alive-pattern {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 255, 255, 0.22) 5px,
+    rgba(255, 255, 255, 0.05) 5px,
+    rgba(255, 255, 255, 0.05) 10px
+  );
+}
+
+@keyframes spikePulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px rgba(255, 70, 85, 0.6));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgba(255, 70, 85, 1));
+  }
+}
+
+.animate-spike-pulse {
+  animation: spikePulse 1.05s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spike-pulse {
+    animation: none;
+  }
+}

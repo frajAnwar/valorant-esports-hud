@@ -1,0 +1,26 @@
+{
+  "name": "@val-hud/vision-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc",
+    "calibrate": "tsx src/index.ts --calibrate-only",
+    "test": "tsx --test src/analyzer.test.ts"
+  },
+  "dependencies": {
+    "@val-hud/shared": "workspace:*",
+    "obs-websocket-js": "^5.0.6",
+    "pngjs": "^7.0.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/pngjs": "^6.0.5",
+    "@types/ws": "^8.5.14",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}
