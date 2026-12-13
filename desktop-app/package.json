@@ -9,8 +9,9 @@
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc",
-    "start": "electron .",
-    "dev": "pnpm run build && electron .",
+    "ensure-electron": "node scripts/ensure-electron.mjs",
+    "start": "node scripts/ensure-electron.mjs && electron .",
+    "dev": "pnpm run build && pnpm run start",
     "package:win": "pnpm run build && electron-builder --win --publish=never"
   },
   "devDependencies": {

@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { app, BrowserWindow, shell } from 'electron';
+import { app, BrowserWindow, dialog, shell } from 'electron';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -93,6 +93,7 @@ function createWindow(): void {
   });
 
   void mainWindow.loadURL(STUDIO_URL);
+  mainWindow.focus();
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -110,10 +111,18 @@ function stopEmbeddedServer(): void {
   }
 }
 
-app.whenReady().then(async () => {
-  await ensureBackendServer();
-  createWindow();
-});
+app.whenReady()
+  .then(async () => {
+    await ensureBackendServer();
+    createWindow();
+  })
+  .catch((err: unknown) => {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error('[desktop-app] Startup failed:', msg);
+    dialog.showErrorBox('VALORANT Broadcast Studio - Startup Error', msg);
+    stopEmbeddedServer();
+    app.quit();
+  });
 
 app.on('before-quit', stopEmbeddedServer);
 
