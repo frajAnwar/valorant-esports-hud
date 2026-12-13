@@ -78,15 +78,45 @@ function stopChild(child: ChildProcess | null): void {
   }
 }
 
+async function stopChildAndWait(child: ChildProcess | null): Promise<void> {
+  if (!child) return;
+  const exited = new Promise<void>((resolve) => {
+    if (child.exitCode !== null || child.signalCode !== null) {
+      resolve();
+      return;
+    }
+    const timeout = setTimeout(resolve, 800);
+    child.once('exit', () => {
+      clearTimeout(timeout);
+      resolve();
+    });
+  });
+  stopChild(child);
+  await exited;
+}
+
 function stopActiveSource(): void {
   stopChild(activeChild);
   activeChild = null;
   activeSource = 'idle';
 }
 
+async function stopActiveSourceAndWait(): Promise<void> {
+  const child = activeChild;
+  activeChild = null;
+  activeSource = 'idle';
+  await stopChildAndWait(child);
+}
+
 function stopCalibrator(): void {
   stopChild(calibratorChild);
   calibratorChild = null;
+}
+
+async function stopCalibratorAndWait(): Promise<void> {
+  const child = calibratorChild;
+  calibratorChild = null;
+  await stopChildAndWait(child);
 }
 
 function attachProcessLogs(child: ChildProcess, label: string, onExit: () => void): void {
@@ -386,8 +416,8 @@ const server = http.createServer(async (req, res) => {
         roomId?: string;
         fps?: number;
       }>(req);
-      stopActiveSource();
-      stopCalibrator();
+      await stopActiveSourceAndWait();
+      await stopCalibratorAndWait();
 
       const mode = body.mode === 'desktop' ? 'desktop' : 'obs';
       const targetRoom = body.roomId?.trim() || 'default';
@@ -442,7 +472,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && pathname === '/api/studio/calibrator/start') {
-      if (!calibratorChild && !activeSource.startsWith('vision_')) {
+      if (activeSource.startsWith('vision_')) {
+        await stopActiveSourceAndWait();
+      }
+      if (!calibratorChild) {
         const child = spawn(
           process.execPath,
           [VISION_ENTRY, '--calibrate-only', '--calibrate-port', String(CALIBRATE_PORT)],

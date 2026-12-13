@@ -81,6 +81,7 @@ async function main(): Promise<void> {
     setCalibration: (next) => {
       calibration = next;
       analyzer.updateCalibration(next);
+      consensus.resetRoster();
     },
     getLatestFramePng: () => latestFramePng,
     getLatestAnalysis: () => latestAnalysis,
@@ -106,17 +107,41 @@ async function main(): Promise<void> {
   await provider.connect();
 
   const wsUrl = `${opts.wsUrl}/?roomId=${encodeURIComponent(opts.roomId)}&clientType=observer`;
-  const ws = new WebSocket(wsUrl);
-  await new Promise<void>((resolve, reject) => {
-    ws.once('open', () => {
+  let ws: WebSocket | null = null;
+  let reconnectTimer: NodeJS.Timeout | null = null;
+  let shuttingDown = false;
+
+  const connectWs = () => {
+    if (shuttingDown) return;
+    const socket = new WebSocket(wsUrl);
+    ws = socket;
+
+    socket.on('open', () => {
       console.log(`[vision-bridge] Connected to HUD server (${wsUrl})`);
-      resolve();
+      consensus.resetRoster();
     });
-    ws.once('error', reject);
-  });
+
+    socket.on('error', (err) => {
+      console.warn('[vision-bridge] HUD WebSocket error:', err.message);
+    });
+
+    socket.on('close', () => {
+      if (ws === socket) ws = null;
+      if (!shuttingDown && !reconnectTimer) {
+        reconnectTimer = setTimeout(() => {
+          reconnectTimer = null;
+          connectWs();
+        }, 2_000);
+      }
+    });
+  };
+
+  connectWs();
 
   const intervalMs = Math.round(1000 / opts.fps);
   let busy = false;
+  let lastLoggedError = '';
+  let lastLoggedErrorAt = 0;
 
   const timer = setInterval(async () => {
     if (busy) return;
@@ -129,26 +154,30 @@ async function main(): Promise<void> {
 
       const { events, skippedReason } = consensus.pushFrame(analysis, opts.roomId);
       if (skippedReason) {
-        // Freeze last known state silently during flashbang/menus
         return;
       }
-      if (events.length > 0 && ws.readyState === WebSocket.OPEN) {
+      if (events.length > 0 && ws && ws.readyState === WebSocket.OPEN) {
         const msg: WsClientMessage = { type: 'gep_batch', events };
         ws.send(JSON.stringify(msg));
       }
     } catch (err) {
-      console.warn(
-        '[vision-bridge] Frame error:',
-        err instanceof Error ? err.message : err
-      );
+      const msg = err instanceof Error ? err.message : String(err);
+      const now = Date.now();
+      if (msg !== lastLoggedError || now - lastLoggedErrorAt >= 5_000) {
+        lastLoggedError = msg;
+        lastLoggedErrorAt = now;
+        console.warn('[vision-bridge] Frame error:', msg);
+      }
     } finally {
       busy = false;
     }
   }, intervalMs);
 
   const shutdown = async () => {
+    shuttingDown = true;
+    if (reconnectTimer) clearTimeout(reconnectTimer);
     clearInterval(timer);
-    ws.close();
+    ws?.close();
     await provider.close();
     calServer.close();
     process.exit(0);
